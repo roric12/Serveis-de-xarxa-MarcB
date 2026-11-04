@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Mapa conceptual DNS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lienzo fix 16:9 (1920x1080) escalat a l'amplada; node central "DNS" amb 7 branques numerades
+   en l'ordre del vídeo (4 a dalt, 3 a baix) i una banda central de relacions transversals.
+   En pantalla estreta es converteix en una columna. */
+:root{
+  --bg:#eef2f5; --paper:#ffffff; --ink:#13202b; --muted:#566573; --line:#b9c5cf; --soft:#e3e9ee;
+  --c1:#1f6fb2; --c2:#a0522d; --c3:#2b7a5b; --c4:#6a4fb3; --c5:#b23a48; --c6:#8a6d12; --c7:#127c86;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e161d; --paper:#16222c; --ink:#e4ebf0; --muted:#9aabb8; --line:#3a4c5a; --soft:#1f2e3a;
+  --c1:#6cb2ee; --c2:#e39a6d; --c3:#6cc9a0; --c4:#ab97f0; --c5:#ee8590; --c6:#d9b850; --c7:#5cc8d2;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e161d; --paper:#16222c; --ink:#e4ebf0; --muted:#9aabb8; --line:#3a4c5a; --soft:#1f2e3a;
+  --c1:#6cb2ee; --c2:#e39a6d; --c3:#6cc9a0; --c4:#ab97f0; --c5:#ee8590; --c6:#d9b850; --c7:#5cc8d2;
+  color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body)}
+.wrap{padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra de control */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1920px;margin:0 auto 12px}
+.bar .hint{color:var(--muted);font-size:13px;margin-right:auto}
+.bar button{font:600 13px/1 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);
+  border-radius:6px;padding:8px 11px;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+
+/* lienzo */
+.stage{max-width:1920px;margin:0 auto;position:relative}
+.canvas{width:1920px;height:1080px;transform-origin:0 0;position:absolute;left:0;top:0;
+  background:var(--paper);border-radius:10px;padding:26px 30px;box-sizing:border-box;
+  display:grid;grid-template-rows:auto 1fr 168px 1fr;gap:24px;
+  box-shadow:0 1px 0 var(--line),0 10px 30px rgba(10,30,50,.08)}
+.head{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--soft);padding-bottom:10px}
+.head h1{font:800 32px/1 var(--f-display);font-stretch:85%;margin:0;letter-spacing:.2px}
+.head .sub{color:var(--muted);font-size:15px}
+.head .fqdn{margin-left:auto;font:600 15px var(--f-mono);color:var(--muted)}
+.head .fqdn b{color:var(--ink)}
+
+.row{display:grid;gap:20px;min-height:0}
+.row.top{grid-template-columns:repeat(4,1fr)}
+.row.bottom{grid-template-columns:1.25fr 1fr .95fr}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+
+/* targetes de branca */
+.card{position:relative;z-index:1;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;
+  padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:opacity .25s,box-shadow .25s}
+.card::before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:-1.5px;height:6px;border-radius:10px 10px 0 0;background:var(--k)}
+.card h2{display:flex;align-items:center;gap:10px;margin:2px 0 0;font:750 21px/1.1 var(--f-display);font-stretch:88%;color:var(--k)}
+.card h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--k);color:var(--paper);font-size:16px;font-stretch:100%}
+.card h2 small{font:500 13px var(--f-body);color:var(--muted);margin-left:auto}
+.card p,.card li{font-size:15.6px;line-height:1.38;margin:0}
+.card ul{margin:0;padding-left:17px;display:grid;gap:3px}
+.lab{font:700 11px/1 var(--f-body);letter-spacing:.9px;text-transform:uppercase;color:var(--k);margin-bottom:3px}
+code,.m{font-family:var(--f-mono);font-size:.9em}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:14px;background:var(--bg);white-space:nowrap}
+.chip b{font-family:var(--f-mono);color:var(--k)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:14.4px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:14px}
+.flow .box{border:1.5px solid var(--k);border-radius:6px;padding:3px 7px;font-weight:600;background:var(--paper)}
+.flow .arr{color:var(--muted);font-family:var(--f-mono)}
+.flow .arr i{font-style:normal;font-family:var(--f-body);font-size:11px;color:var(--k);font-weight:600}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps li{counter-increment:s;padding-left:22px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;
+  background:var(--k);color:var(--paper);font:700 10.5px/16px var(--f-body);text-align:center}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs>div{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--bg)}
+.vs h3{margin:0 0 3px;font:700 16px var(--f-display);font-stretch:90%;color:var(--k)}
+.vs p{font-size:14.6px}
+
+/* banda central */
+.mid{display:grid;grid-template-columns:1fr 300px 1fr;gap:22px;align-items:center;position:relative;z-index:1}
+.core{justify-self:center;width:300px;height:100px;border-radius:50px;background:var(--ink);color:var(--paper);
+  display:grid;place-content:center;text-align:center;box-shadow:0 0 0 8px var(--soft)}
+.core strong{font:800 44px/1 var(--f-display);font-stretch:80%;letter-spacing:2px}
+.core span{font-size:14px;opacity:.85;margin-top:2px}
+.rel{display:grid;gap:7px}
+.rel .t{font:700 11px var(--f-body);letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.rel div.r{display:flex;gap:8px;align-items:baseline;font-size:14.6px;line-height:1.3;background:var(--paper);
+  border:1px dashed var(--line);border-radius:7px;padding:5px 9px}
+.rel .pair{font:700 12px var(--f-mono);white-space:nowrap;color:var(--muted)}
+
+/* etiquetes de les línies */
+.ll{font:600 13px var(--f-body);fill:var(--muted)}
+.llbg{fill:var(--paper)}
+
+/* mode focus */
+.canvas.focus .card,.canvas.focus .rel div.r{opacity:.18}
+.canvas.focus .card.on{opacity:1;box-shadow:0 0 0 3px var(--k),0 14px 40px rgba(0,0,0,.18)}
+.canvas.focus .rel div.r.on{opacity:1}
+.canvas.focus g.lk{opacity:.15}
+.canvas.focus g.lk.on{opacity:1}
+g.lk.on path{stroke-width:3.5}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* telèfon / pantalla estreta: columna */
+@media (max-width:760px){
+  .stage{height:auto!important}
+  .canvas{position:static;width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;padding:16px}
+  .row.top,.row.bottom,.mid{display:flex;flex-direction:column}
+  .mid{order:-1}
+  .core{width:100%;height:auto;padding:14px;border-radius:12px}
+  .head{flex-wrap:wrap}.head .fqdn{margin-left:0}
+  svg.links{display:none}
+  .two,.vs{grid-template-columns:1fr}
+  .chip{white-space:normal}
+}
+</style>
+
+<div class="wrap">
+  <div class="bar" role="toolbar" aria-label="Destacar una branca">
+    <span class="hint">Per al vídeo: tria una branca (o fes servir ← →) per ressaltar-la mentre l'expliques.</span>
+    <button type="button" data-f="0" aria-pressed="true">Tot</button>
+    <button type="button" data-f="1" aria-pressed="false">1</button>
+    <button type="button" data-f="2" aria-pressed="false">2</button>
+    <button type="button" data-f="3" aria-pressed="false">3</button>
+    <button type="button" data-f="4" aria-pressed="false">4</button>
+    <button type="button" data-f="5" aria-pressed="false">5</button>
+    <button type="button" data-f="6" aria-pressed="false">6</button>
+    <button type="button" data-f="7" aria-pressed="false">7</button>
+    <button type="button" id="fs">Pantalla completa</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="canvas" id="canvas">
+      <svg class="links" id="links" aria-hidden="true"></svg>
+
+      <header class="head">
+        <h1>DNS: com troba Internet cada nom</h1>
+        <span class="sub">Píndola formativa · TechCloud Solutions per a Innovació Tecnològica del Maresme S.L.</span>
+        <span class="fqdn">www<b>.</b>tecnocampus<b>.</b>cat<b>.</b></span>
+      </header>
+
+      <!-- FILA SUPERIOR -->
+      <div class="row top">
+        <section class="card" id="b1" style="--k:var(--c1)">
+          <h2><span class="n">1</span>Concepte de DNS <small>Què és?</small></h2>
+          <div><div class="lab">Definició</div>
+            <p><b>Domain Name System</b>: base de dades <b>jeràrquica i distribuïda</b> que associa <b>noms</b> amb informació, sobretot <b>adreces IP</b> (RFC 1034 i 1035).</p></div>
+          <div><div class="lab">Objectius</div>
+            <ul><li>Noms fàcils de recordar en lloc d'IP.</li><li>Poder canviar la IP sense canviar el nom.</li><li>Escalar sense una base de dades central.</li><li>Localitzar serveis: web, correu (MX)…</li></ul></div>
+          <div><div class="lab">Exemple</div>
+            <div class="flow"><span class="box">Navegador</span><span class="arr">→</span><span class="box">DNS</span><span class="arr">→</span><span class="box">IP</span><span class="arr">→</span><span class="box">Web HTTPS</span></div></div>
+          <p class="note">Analogia: l'agenda del mòbil. El DNS no porta la web: només diu <i>on</i> és.</p>
+        </section>
+
+        <section class="card" id="b2" style="--k:var(--c2)">
+          <h2><span class="n">2</span>Gestió de dominis <small>Com es contracta?</small></h2>
+          <div><div class="lab">Qui hi intervé</div>
+            <div class="flow"><span class="box">ICANN / IANA</span><span class="arr">→</span><span class="box">Registry del TLD</span><span class="arr">→</span><span class="box">Registrador</span><span class="arr">→</span><span class="box">Titular</span></div>
+            <p style="font-size:14px;margin-top:5px;color:var(--muted)">Registry: Fundació puntCAT (<code>.cat</code>), Red.es (<code>.es</code>). Registrador = empresa acreditada que ens ven el domini.</p></div>
+          <div><div class="lab">Procés de registre</div>
+            <ol class="steps"><li>Comprovar disponibilitat (WHOIS / RDAP).</li><li>Triar TLD i registrador.</li><li>Dades del titular i pagament (1–10 anys).</li><li>Indicar els servidors <b>NS</b>: el TLD hi <b>delega</b> el domini.</li><li>Renovar abans que caduqui.</li></ol></div>
+          <p class="note"><code>.cat</code> demana vincle amb la llengua i cultura catalanes.</p>
+        </section>
+
+        <section class="card" id="b3" style="--k:var(--c3)">
+          <h2><span class="n">3</span>Arquitectura <small>Quines peces?</small></h2>
+          <div class="two">
+            <div><div class="lab">Elements</div>
+              <ul><li><b>Client</b>: resolutor local (<i>stub</i>), fitxer <code>hosts</code> i cau.</li><li><b>Resolutor recursiu</b>: router, ISP, <code>8.8.8.8</code>, <code>1.1.1.1</code>.</li><li><b>Servidor autoritatiu</b>: té les dades oficials de la zona.</li><li><b>Reenviador</b>: general o condicional.</li></ul></div>
+            <div><div class="lab">Serveis i protocol</div>
+              <ul><li>Port <b>53</b> UDP (consultes) i TCP (respostes grans, transferències).</li><li><b>Cau</b>: guarda respostes mentre dura el <b>TTL</b>.</li></ul></div>
+          </div>
+          <div><div class="lab">Registres (RR)</div>
+            <div class="chips"><span class="chip"><b>A</b> nom→IPv4</span><span class="chip"><b>AAAA</b> nom→IPv6</span><span class="chip"><b>CNAME</b> àlies</span><span class="chip"><b>MX</b> correu</span><span class="chip"><b>NS</b> autoritatius</span><span class="chip"><b>SOA</b> dades de zona</span><span class="chip"><b>PTR</b> IP→nom</span><span class="chip"><b>SRV</b> servei+port</span></div></div>
+        </section>
+
+        <section class="card" id="b4" style="--k:var(--c4)">
+          <h2><span class="n">4</span>Estructura jeràrquica <small>Arbre</small></h2>
+          <svg viewBox="0 0 400 172" width="100%" height="172" role="img" aria-label="Arbre DNS: arrel, TLD, domini i host">
+            <g stroke="var(--line)" stroke-width="1.6" fill="none">
+              <path d="M200 26 L70 58"/><path d="M200 26 L200 58"/><path d="M200 26 L330 58"/>
+              <path d="M200 78 L140 104"/><path d="M200 78 L262 104"/><path d="M140 124 L140 146"/>
+            </g>
+            <g font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">
+              <rect x="176" y="4" width="48" height="22" rx="11" fill="var(--c4)"/><text x="200" y="20" fill="var(--paper)" font-weight="700">.</text>
+              <rect x="42" y="58" width="56" height="20" rx="5" fill="var(--paper)" stroke="var(--c4)"/><text x="70" y="72" fill="var(--ink)">.com</text>
+              <rect x="172" y="58" width="56" height="20" rx="5" fill="var(--c4)"/><text x="200" y="72" fill="var(--paper)" font-weight="700">.cat</text>
+              <rect x="302" y="58" width="56" height="20" rx="5" fill="var(--paper)" stroke="var(--c4)"/><text x="330" y="72" fill="var(--ink)">.es</text>
+              <rect x="88" y="104" width="104" height="20" rx="5" fill="var(--c4)"/><text x="140" y="118" fill="var(--paper)" font-weight="700">tecnocampus</text>
+              <rect x="226" y="104" width="72" height="20" rx="5" fill="var(--paper)" stroke="var(--c4)"/><text x="262" y="118" fill="var(--ink)">gencat</text>
+              <rect x="116" y="146" width="48" height="20" rx="5" fill="var(--c4)"/><text x="140" y="160" fill="var(--paper)" font-weight="700">www</text>
+            </g>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--muted)">
+              <text x="232" y="19">arrel (root)</text><text x="364" y="72">TLD</text><text x="304" y="118">2n nivell</text><text x="172" y="160">host / subdomini</text>
+            </g>
+          </svg>
+          <div><div class="lab">FQDN</div><p><code>www.tecnocampus.cat.</code> es llegeix de <b>dreta a esquerra</b>: arrel <code>.</code> → TLD → domini → host.</p></div>
+          <div class="chips"><span class="chip"><b>ccTLD</b> .es .fr</span><span class="chip"><b>gTLD</b> .com .org</span><span class="chip"><b>comunitat</b> .cat</span></div>
+          <p class="note">Domini = branca de l'arbre. Zona = part que s'administra junta. Es delega amb <b>NS</b>.</p>
+        </section>
+      </div>
+
+      <!-- BANDA CENTRAL -->
+      <div class="mid">
+        <div class="rel" id="relL">
+          <span class="t">Relacions entre branques</span>
+          <div class="r" data-rel="2 4"><span class="pair">2 ↔ 4</span><span>Registrar un domini és demanar al TLD que el <b>delegui</b> amb registres NS.</span></div>
+          <div class="r" data-rel="3 5"><span class="pair">3 ↔ 5</span><span>El <b>TTL</b> marca quant temps la cau evita repetir tota la resolució.</span></div>
+        </div>
+        <div class="core" id="core"><strong>DNS</strong><span>Sistema de Noms de Domini</span></div>
+        <div class="rel" id="relR">
+          <span class="t">&nbsp;</span>
+          <div class="r" data-rel="5 6"><span class="pair">5 ↔ 6</span><span>Només els servidors amb la zona (primària o secundària) donen respostes <b>autoritatives</b>.</span></div>
+          <div class="r" data-rel="3 7"><span class="pair">3 ↔ 7</span><span><b>mDNS</b> usa el format de missatge DNS, però sense servidor central.</span></div>
+        </div>
+      </div>
+
+      <!-- FILA INFERIOR -->
+      <div class="row bottom">
+        <section class="card" id="b5" style="--k:var(--c5)">
+          <h2><span class="n">5</span>Procés de resolució <small>Com es busca?</small></h2>
+          <div class="flow" style="font-size:14.5px">
+            <span class="box">Client</span><span class="arr"><i>recursiva</i> →</span><span class="box">Resolutor</span><span class="arr"><i>iterativa</i> →</span>
+            <span class="box">Arrel .</span><span class="arr">→</span><span class="box">TLD .cat</span><span class="arr">→</span><span class="box">Autoritatiu tecnocampus.cat</span>
+          </div>
+          <div class="vs">
+            <div><h3>Consulta recursiva</h3><p>Client → resolutor: «dona'm la <b>resposta final</b>». El resolutor fa tota la feina.</p></div>
+            <div><h3>Consulta iterativa</h3><p>Resolutor → servidors: cada nivell respon amb una <b>referència</b> («pregunta a…»).</p></div>
+          </div>
+          <div class="two">
+            <div><div class="lab">Root servers</div><p>13 identitats lògiques (<code>a</code>–<code>m.root-servers.net</code>), centenars d'instàncies amb <b>anycast</b>. Indiquen on són els TLD.</p></div>
+            <div><div class="lab">Servidor autoritatiu</div><p>Té la zona: dona la resposta <b>oficial</b> (flag <code>aa</code>). Si ve de la cau: <i>Non-authoritative answer</i>.</p></div>
+          </div>
+          <div class="chips"><span class="chip"><b>NOERROR</b> correcte</span><span class="chip"><b>NXDOMAIN</b> el nom no existeix</span><span class="chip"><b>SERVFAIL</b> no s'ha pogut resoldre</span><span class="chip">resposta → <b>cau</b> durant el TTL</span></div>
+        </section>
+
+        <section class="card" id="b6" style="--k:var(--c6)">
+          <h2><span class="n">6</span>Tipus de zones <small>On són les dades?</small></h2>
+          <div class="vs">
+            <div><h3>Zona directa</h3><p>Nom → IP (<b>A</b>, <b>AAAA</b>)<br><code>web.centre.test → 192.168.50.20</code></p></div>
+            <div><h3>Zona inversa</h3><p>IP → nom (<b>PTR</b>), octets al revés<br><code>20.50.168.192.in-addr.arpa</code></p></div>
+            <div><h3>Zona primària</h3><p>Còpia <b>original</b> i editable. Aquí es fan els canvis.</p></div>
+            <div><h3>Zona secundària</h3><p>Còpia de <b>només lectura</b>, també autoritativa. Es copia per <b>AXFR/IXFR</b> (TCP 53).</p></div>
+          </div>
+          <div><div class="lab">Registre SOA</div>
+            <div class="chips"><span class="chip"><b>mname</b> primari</span><span class="chip"><b>rname</b> admin.domini = admin@domini</span><span class="chip"><b>serial</b> versió</span><span class="chip"><b>refresh · retry · expire</b></span><span class="chip"><b>minimum</b> cau negativa</span></div></div>
+        </section>
+
+        <section class="card" id="b7" style="--k:var(--c7)">
+          <h2><span class="n">7</span>Resolució local <small>Sense servidor</small></h2>
+          <div><div class="lab">mDNS · Multicast DNS (RFC 6762)</div>
+            <p>Cada equip respon ell mateix pel seu nom <code>.local</code>. La pregunta s'envia a tota la xarxa local per multicast.</p></div>
+          <div class="chips"><span class="chip"><b>UDP 5353</b></span><span class="chip"><b>224.0.0.251</b></span><span class="chip"><b>ff02::fb</b></span><span class="chip">no travessa routers</span></div>
+          <div class="flow"><span class="box">PC: «qui és zorin.local?»</span><span class="arr">→ multicast →</span><span class="box">zorin: «sóc jo, 192.168.1.50»</span></div>
+          <ul><li>Linux: <b>Avahi</b> · Apple: <b>Bonjour</b> · Windows: també LLMNR i NetBIOS.</li><li><b>Avantatge</b>: zero configuració per a impressores, IoT i oficines petites.</li></ul>
+          <p class="note">Prova: <code>ping &lt;hostname&gt;.local</code></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const canvas=document.getElementById('canvas'), stage=document.getElementById('stage'), svg=document.getElementById('links');
+  const W=1920,H=1080, NS='http://www.w3.org/2000/svg';
+  const labels={1:'es defineix com',2:'es registra amb',3:'està format per',4:"s'organitza en",5:'resol noms amb',6:'guarda les dades en',7:'sense servidor usa'};
+  let scale=1;
+  function narrow(){return window.matchMedia('(max-width:760px)').matches}
+  function fit(){
+    if(narrow()){canvas.style.transform='';stage.style.height='';return}
+    scale=Math.min(1,stage.clientWidth/W);
+    canvas.style.transform='scale('+scale+')';
+    stage.style.height=(H*scale)+'px';
+    draw();
+  }
+  function box(el){ // coordenades sense escala dins del lienzo
+    const c=canvas.getBoundingClientRect(), r=el.getBoundingClientRect();
+    return {x:(r.left-c.left)/scale,y:(r.top-c.top)/scale,w:r.width/scale,h:r.height/scale};
+  }
+  function draw(){
+    svg.innerHTML='';
+    const core=box(document.getElementById('core')), cx=core.x+core.w/2, cy=core.y+core.h/2;
+    for(let i=1;i<=7;i++){
+      const b=box(document.getElementById('b'+i)), top=i<=4;
+      const tx=b.x+b.w/2, ty=top?b.y+b.h:b.y;
+      const sx=cx+(tx-cx)*0.18, sy=top?core.y+4:core.y+core.h-4;
+      const my=(sy+ty)/2;
+      const g=document.createElementNS(NS,'g'); g.setAttribute('class','lk'); g.dataset.b=i;
+      const p=document.createElementNS(NS,'path');
+      p.setAttribute('d','M'+sx+' '+sy+' C'+sx+' '+my+' '+tx+' '+my+' '+tx+' '+ty);
+      p.setAttribute('fill','none'); p.setAttribute('stroke','var(--c'+i+')'); p.setAttribute('stroke-width','2.4');
+      g.appendChild(p);
+      const lx=(sx+tx)/2, ly=my;
+      const t=document.createElementNS(NS,'text'); t.setAttribute('class','ll'); t.setAttribute('x',lx); t.setAttribute('y',ly+4);
+      t.setAttribute('text-anchor','middle'); t.textContent=labels[i];
+      const bg=document.createElementNS(NS,'rect'); bg.setAttribute('class','llbg');
+      g.appendChild(bg); g.appendChild(t); svg.appendChild(g);
+      const tb=t.getBBox(); bg.setAttribute('x',tb.x-5); bg.setAttribute('y',tb.y-2); bg.setAttribute('width',tb.width+10); bg.setAttribute('height',tb.height+4); bg.setAttribute('rx',4);
+      bg.setAttribute('stroke','var(--c'+i+')'); bg.setAttribute('stroke-width','1');
+    }
+    apply();
+  }
+  let cur=0;
+  function apply(){
+    canvas.classList.toggle('focus',cur>0);
+    document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.id==='b'+cur));
+    document.querySelectorAll('g.lk').forEach(g=>g.classList.toggle('on',+g.dataset.b===cur));
+    document.querySelectorAll('.rel div.r').forEach(r=>r.classList.toggle('on',r.dataset.rel.split(' ').includes(String(cur))));
+    document.querySelectorAll('.bar button[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===cur)));
+  }
+  function set(n){cur=(n+8)%8;apply()}
+  document.querySelectorAll('.bar button[data-f]').forEach(b=>b.addEventListener('click',()=>set(+b.dataset.f)));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight')set(cur+1); else if(e.key==='ArrowLeft')set(cur-1);
+    else if(/^[0-7]$/.test(e.key))set(+e.key);
+  });
+  document.getElementById('fs').addEventListener('click',()=>{
+    const el=document.documentElement;
+    try{ if(!document.fullscreenElement&&el.requestFullscreen) el.requestFullscreen().catch(()=>{}); else if(document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  });
+  window.addEventListener('resize',fit);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  fit();
+})();
+</script>
+
+</body>
+</html>
