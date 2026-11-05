@@ -27,7 +27,7 @@
 
 El vídeo explica el funcionament del DNS al personal tècnic del client fent servir el mapa conceptual següent, que cobreix: concepte de DNS, gestió de dominis, arquitectura, estructura jeràrquica, procés de resolució, tipus de zones i resolució local amb mDNS.
 
-![Mapa conceptual DNS](captures/mapa_conceptual_dns.png)
+![Mapa conceptual DNS](img/mapa_conceptual_dns.png)
 
 ---
 
@@ -64,7 +64,7 @@ L'opció `ipv4.never-default yes` evita que la interfície pont creï una segona
 ip a
 ```
 
-![Sortida de ip a](captures/01_ip_a.png)
+![Sortida de ip a](img/01_ip_a.png)
 
 Es comprova que `enp0s3` té l'adreça `10.0.2.8/24`, assignada pel DHCP de la NAT de VirtualBox, i que `enp0s8` té l'adreça `192.168.56.104/24`, assignada pel DHCP de la xarxa només amfitrió. Totes dues interfícies estan en estat `UP`.
 
@@ -73,7 +73,7 @@ ip route
 resolvectl status
 ```
 
-![Rutes i DNS](captures/02_ip_route_resolvectl.png)
+![Rutes i DNS](img/02_ip_route_resolvectl.png)
 
 Només hi ha una ruta per defecte, `default via 10.0.2.1 dev enp0s3`, de manera que la sortida a Internet és per la NAT. `resolvectl status` mostra que el sistema fa servir el resolutor local de systemd-resolved (`resolv.conf mode: stub`), que reenvia les consultes als servidors **`172.0.2.201`** (actual) i **`172.0.2.200`**, amb el domini de cerca `thematrix.local`. La interfície `enp0s8` no té cap DNS assignat (`Current Scopes: none`), cosa correcta perquè no ha de fer servir aquesta interfície per resoldre noms d'Internet.
 
@@ -87,7 +87,7 @@ Només hi ha una ruta per defecte, `default via 10.0.2.1 dev enp0s3`, de manera 
 dig tecnocampus.cat A
 ```
 
-![dig A](captures/03_dig_A.png)
+![dig A](img/03_dig_A.png)
 
 | Dada | Valor obtingut |
 |---|---|
@@ -111,7 +111,7 @@ El servidor que respon és `127.0.0.53`. No és un servidor extern: és el **res
 dig tecnocampus.cat NS
 ```
 
-![dig NS](captures/04_dig_NS.png)
+![dig NS](img/04_dig_NS.png)
 
 **Servidors autoritatius obtinguts:**
 
@@ -139,9 +139,9 @@ dig tecnocampus.cat SOA
 dig tecnocampus.cat SOA +multiline
 ```
 
-![dig SOA](captures/05_dig_SOA.png)
+![dig SOA](img/05_dig_SOA.png)
 
-![dig SOA multiline](captures/05b_dig_SOA_multiline.png)
+![dig SOA multiline](img/05b_dig_SOA_multiline.png)
 
 | Camp | Valor | Significat |
 |---|---|---|
@@ -169,7 +169,7 @@ Entre les dues consultes, el TTL del registre baixa de `317` a `282` segons i el
 dig -x 108.157.113.59
 ```
 
-![dig -x](captures/06_dig_x.png)
+![dig -x](img/06_dig_x.png)
 
 **Anàlisi:**
 
@@ -194,7 +194,7 @@ $ nslookup
 > tecnocampus.cat
 ```
 
-![nslookup no autoritativa](captures/07_nslookup_no_autoritativa.png)
+![nslookup no autoritativa](img/07_nslookup_no_autoritativa.png)
 
 **Anàlisi:**
 
@@ -210,7 +210,7 @@ $ nslookup
 > tecnocampus.cat
 ```
 
-![nslookup autoritativa](captures/08_nslookup_autoritativa.png)
+![nslookup autoritativa](img/08_nslookup_autoritativa.png)
 
 **Anàlisi:**
 
@@ -236,7 +236,7 @@ hostname
 systemctl status avahi-daemon
 ```
 
-![hostname i avahi](captures/09_hostname_avahi.png)
+![hostname i avahi](img/09_hostname_avahi.png)
 
 El nom de l'equip és **`usuari-VirtualBox`** i el servei `avahi-daemon`, que implementa mDNS a Linux, està **actiu** (`active (running)`). La línia `avahi-daemon: running [usuari-VirtualBox.local]` mostra que l'equip anuncia el nom **`usuari-VirtualBox.local`** a la xarxa. Als registres es veu com Avahi s'uneix al grup multicast mDNS a la interfície `enp0s8`.
 
@@ -247,9 +247,9 @@ avahi-resolve -n usuari-VirtualBox.local
 avahi-resolve -4 -n usuari-VirtualBox.local
 ```
 
-![avahi-resolve IPv6](captures/11_avahi_resolve.png)
+![avahi-resolve IPv6](img/11_avahi_resolve.png)
 
-![avahi-resolve IPv4](captures/11b_avahi_resolve_ipv4.png)
+![avahi-resolve IPv4](img/11b_avahi_resolve_ipv4.png)
 
 El nom `usuari-VirtualBox.local` es resol per mDNS sense cap servidor DNS, tant en IPv6 (`fe80::c5ec:a0a1:df4f:395d`, adreça d'enllaç local) com en IPv4 (`10.0.2.8`). Fixeu-vos que l'adreça IPv4 anunciada és la de la interfície NAT, i això explica el resultat de la prova següent.
 
@@ -261,7 +261,7 @@ Des de l'equip amfitrió Windows:
 ping -4 usuari-VirtualBox.local
 ```
 
-![Ping .local des de Windows](captures/10_ping_local_intent1_fallat.png)
+![Ping .local des de Windows](img/10_ping_local_intent1_fallat.png)
 
 **Resultat:** Windows **resol el nom** `usuari-VirtualBox.local` a l'adreça `10.0.2.8` sense cap servidor DNS ni cap entrada al fitxer `hosts`. Això demostra que la resolució per mDNS funciona. En canvi, el ping no rep resposta (`Request timed out`).
 

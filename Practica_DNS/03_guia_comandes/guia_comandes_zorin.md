@@ -12,7 +12,7 @@ Aquesta guia és per **fer** la part pràctica pas a pas. El document que lliure
 6. Part C: proves de mDNS.
 
 > [!TIP]
-> Fes **una captura per cada pas marcat amb 📸** i guarda-la a la carpeta `captures/` amb el nom que s'indica. Així el `guia.md` ja les mostrarà sense tocar res.
+> Fes **una captura per cada pas marcat amb 📸** i guarda-la a la carpeta `img/` amb el nom que s'indica. Així el `guia.md` ja les mostrarà sense tocar res.
 
 ---
 
@@ -25,7 +25,7 @@ Amb la VM **apagada**, ves a **Configuració → Xarxa**:
 | Adaptador 1 | **NAT** | Sortida a Internet. |
 | Adaptador 2 | **Adaptador pont** (*Bridged Adapter*) | Nom: la targeta física del teu PC (la que fa servir per connectar-se: Wi-Fi o Ethernet). A **Avançat → Mode promiscu**, posa **Permetre-ho tot**. |
 
-📸 `captures/00_virtualbox_adaptador1.png` i `captures/00_virtualbox_adaptador2.png`
+📸 `img/00_virtualbox_adaptador1.png` i `img/00_virtualbox_adaptador2.png`
 
 > [!NOTE]
 > Si el pont amb la Wi-Fi de l'institut no funciona (algunes xarxes bloquegen MAC virtuals), prova amb el cable Ethernet o demana al professor quina targeta fer servir.
@@ -90,7 +90,7 @@ Has de veure:
 - A `ip route`, **una sola** ruta `default via 10.0.2.2 dev enp0s3`.
 - A `resolvectl status`, quins servidors DNS fa servir realment la interfície NAT.
 
-📸 `captures/01_ip_a.png` (que es vegin les dues interfícies) i `captures/02_ip_route_resolvectl.png`
+📸 `img/01_ip_a.png` (que es vegin les dues interfícies) i `img/02_ip_route_resolvectl.png`
 
 Comprova que tens Internet:
 
@@ -143,7 +143,7 @@ tecnocampus.cat.   300   IN   A   X.X.X.X
 dig tecnocampus.cat A
 ```
 
-📸 `captures/03_dig_A.png`
+📸 `img/03_dig_A.png`
 
 **Què has d'apuntar:**
 
@@ -158,7 +158,7 @@ dig tecnocampus.cat A
 > dig @8.8.8.8 tecnocampus.cat A
 > ```
 >
-> Ara `SERVER` serà `8.8.8.8`. 📸 `captures/03b_dig_A_8888.png`
+> Ara `SERVER` serà `8.8.8.8`. 📸 `img/03b_dig_A_8888.png`
 
 ### Comanda 2: servidors de noms (NS)
 
@@ -166,7 +166,7 @@ dig tecnocampus.cat A
 dig tecnocampus.cat NS
 ```
 
-📸 `captures/04_dig_NS.png`
+📸 `img/04_dig_NS.png`
 
 **Què has d'apuntar:** tots els noms que surten a l'`ANSWER SECTION` amb tipus `NS`. Aquests són els **servidors autoritatius** del domini (segons l'enunciat, són d'Akamai, acabats en `akam.net`). Apunta **el primer**, que el necessitaràs a la comanda 6.
 
@@ -189,7 +189,7 @@ Per llegir-lo més fàcil, amb cada camp a una línia:
 dig tecnocampus.cat SOA +multiline
 ```
 
-📸 `captures/05_dig_SOA.png` (millor la versió `+multiline`)
+📸 `img/05_dig_SOA.png` (millor la versió `+multiline`)
 
 La resposta té aquest ordre:
 
@@ -212,7 +212,7 @@ Agafa la IP de la comanda 1:
 dig -x X.X.X.X
 ```
 
-📸 `captures/06_dig_x.png`
+📸 `img/06_dig_x.png`
 
 **Què has d'apuntar:**
 
@@ -237,7 +237,7 @@ Dins del prompt `>`:
 > tecnocampus.cat
 ```
 
-📸 `captures/07_nslookup_no_autoritativa.png`
+📸 `img/07_nslookup_no_autoritativa.png`
 
 **Què has d'observar:**
 
@@ -259,7 +259,7 @@ Sense sortir de `nslookup`:
 
 Fes servir **el primer NS de la comanda 2** (si el nom no funciona, posa'n la IP, que has tret amb `dig a9-66.akam.net A +short`).
 
-📸 `captures/08_nslookup_autoritativa.png`
+📸 `img/08_nslookup_autoritativa.png`
 
 **Què has d'observar:**
 
@@ -273,7 +273,7 @@ Fes servir **el primer NS de la comanda 2** (si el nom no funciona, posa'n la IP
 dig @a9-66.akam.net tecnocampus.cat A +norec
 ```
 
-A la línia `flags` apareixerà **`aa`** (*authoritative answer*). 📸 `captures/08b_dig_aa.png`
+A la línia `flags` apareixerà **`aa`** (*authoritative answer*). 📸 `img/08b_dig_aa.png`
 
 ---
 
@@ -298,7 +298,7 @@ Si tens el tallafoc activat (`sudo ufw status`), obre el port:
 sudo ufw allow 5353/udp
 ```
 
-📸 `captures/09_hostname_avahi.png`
+📸 `img/09_hostname_avahi.png`
 
 ### 2. Ping des d'un altre equip de la mateixa xarxa
 
@@ -315,7 +315,7 @@ Per exemple, si `hostname` ha dit `zorin-marc`: `ping zorin-marc.local`.
 | Linux o macOS | Sí, amb Avahi o Bonjour. |
 | Windows 10/11 | Normalment sí. Si falla, prova `ping -4 zorin-marc.local` o fes-ho des d'una altra VM Linux. |
 
-📸 `captures/10_ping_local.png` (que es vegi la IP que respon: ha de ser la IP estàtica de `enp0s8`)
+📸 `img/10_ping_local.png` (que es vegi la IP que respon: ha de ser la IP estàtica de `enp0s8`)
 
 ### 3. Proves extra (recomanades per al 10)
 
@@ -326,7 +326,7 @@ avahi-resolve -n $(hostname).local
 avahi-browse -art | head -30
 ```
 
-📸 `captures/11_avahi_resolve.png`
+📸 `img/11_avahi_resolve.png`
 
 **Captura del trànsit mDNS**: obre dues terminals. A la primera:
 
@@ -336,7 +336,7 @@ sudo tcpdump -i enp0s8 -n udp port 5353
 
 A la segona (o des de l'altre equip) fes el `ping <hostname>.local`. A `tcpdump` veuràs paquets cap a **`224.0.0.251.5353`**: és la prova que mDNS fa servir **multicast** pel **port UDP 5353**. Atura-ho amb `Ctrl+C`.
 
-📸 `captures/12_tcpdump_mdns.png`
+📸 `img/12_tcpdump_mdns.png`
 
 ---
 
