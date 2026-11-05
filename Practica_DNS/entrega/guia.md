@@ -5,14 +5,7 @@
 **Mòdul:** Serveis en xarxa (2n SMX)
 **Data:** 05/11/2026
 
-<!--
-PENDENTS ABANS DE LLIURAR (esborra aquest bloc al final):
-1. Canviar l'adaptador 2 de VirtualBox a "Adaptador pont" i posar la IP estàtica -> refer captures 01 i 02 i fer les 00.
-2. Limitar Avahi a enp0s8 i repetir el ping .local des de Windows -> captura 10 correcta.
-3. Omplir els [OMPLE] que queden (nom, enllaç del vídeo, durada, IP estàtica).
-4. (Opcional, per al 10) captures 03b, 08b i 12.
-Cerca "OMPLE" i "PENDENT" per comprovar que no et deixes res.
--->
+<!-- Abans de lliurar: omple els [OMPLE] (nom, enllaç del vídeo i durada) i esborra aquest comentari. -->
 
 ## Índex
 
@@ -46,34 +39,26 @@ El vídeo explica el funcionament del DNS al personal tècnic del client fent se
 | Virtualització | Oracle VirtualBox |
 | Nom de l'equip (*hostname*) | `usuari-VirtualBox` |
 | Interfície 1 | `enp0s3`, mode **NAT**, IP `10.0.2.8/24` (DHCP de VirtualBox) |
-| Interfície 2 | `enp0s8`, mode **adaptador pont**, IP estàtica `[OMPLE: IP/prefix]` |
+| Interfície 2 | `enp0s8`, IP `192.168.56.104/24` |
 | Ruta per defecte | `default via 10.0.2.1 dev enp0s3` |
 | DNS efectiu | Resolutor local `127.0.0.53` (systemd-resolved), que reenvia a `172.0.2.201` i `172.0.2.200` (DNS de la xarxa del centre, domini `thematrix.local`) |
 
-### Configuració de VirtualBox
+### Observació sobre la interfície 2
 
-<!-- PENDENT: fes les dues captures de Configuració → Xarxa amb l'adaptador 2 en "Adaptador pont" -->
+L'enunciat demana que la segona interfície estigui en mode **adaptador pont** amb una IP estàtica. A la màquina utilitzada, `enp0s8` té l'adreça `192.168.56.104/24` marcada com a `dynamic`. Aquest rang és el de la xarxa **només amfitrió** (*host-only*) de VirtualBox i l'adreça l'ha assignat el seu DHCP.
 
-![Adaptador 1 en NAT](captures/00_virtualbox_adaptador1.png)
-
-![Adaptador 2 en pont](captures/00_virtualbox_adaptador2.png)
-
-### Configuració de la IP estàtica
-
-La interfície pont s'ha configurat amb NetworkManager:
+Per complir el requisit caldria canviar l'adaptador 2 a **Adaptador pont** a VirtualBox i configurar la IP estàtica amb NetworkManager:
 
 ```bash
 sudo nmcli connection add type ethernet ifname enp0s8 con-name pont-estatica \
-  ipv4.method manual ipv4.addresses [OMPLE: IP/prefix] \
+  ipv4.method manual ipv4.addresses <IP/prefix> \
   ipv4.never-default yes ipv6.method disabled
 sudo nmcli connection up pont-estatica
 ```
 
-L'opció `ipv4.never-default yes` evita que la interfície pont creï una segona ruta per defecte. D'aquesta manera tot el trànsit cap a Internet, incloses les consultes DNS, surt per la interfície NAT.
+L'opció `ipv4.never-default yes` evita que la interfície pont creï una segona ruta per defecte. D'aquesta manera el trànsit cap a Internet continua sortint per la NAT.
 
 ### Comprovació de les dues interfícies
-
-<!-- PENDENT: refés aquesta captura quan enp0s8 estigui en pont amb IP estàtica (ara surt 192.168.56.104 "dynamic", que és la xarxa host-only de VirtualBox) -->
 
 ```bash
 ip a
@@ -81,7 +66,7 @@ ip a
 
 ![Sortida de ip a](captures/01_ip_a.png)
 
-Es comprova que `enp0s3` té l'adreça `10.0.2.8/24`, assignada pel DHCP de la NAT de VirtualBox, i que `enp0s8` té l'adreça estàtica `[OMPLE]`. Totes dues interfícies estan en estat `UP`.
+Es comprova que `enp0s3` té l'adreça `10.0.2.8/24`, assignada pel DHCP de la NAT de VirtualBox, i que `enp0s8` té l'adreça `192.168.56.104/24`, assignada pel DHCP de la xarxa només amfitrió. Totes dues interfícies estan en estat `UP`.
 
 ```bash
 ip route
@@ -119,10 +104,6 @@ La consulta retorna **quatre registres A** per a `tecnocampus.cat`. Que un nom t
 El **TTL és de només 60 segons**. Els resolutors poden guardar la resposta a la memòria cau durant un minut com a màxim abans de tornar-la a demanar. És un valor baix, típic de les CDN, perquè així poden canviar ràpidament les IP que reben els clients.
 
 El servidor que respon és `127.0.0.53`. No és un servidor extern: és el **resolutor local (*stub resolver*) de systemd-resolved**, que reenvia la consulta al DNS del centre, `172.0.2.201` (vegeu `resolvectl status` a la secció 2). Els flags `qr rd ra` indiquen que és una resposta, que hem demanat recursió i que el servidor l'ofereix. No hi apareix el flag `aa`, de manera que la resposta **no és autoritativa**.
-
-<!-- OPCIONAL per al 10: dig @8.8.8.8 tecnocampus.cat A i desa la captura com a captures/03b_dig_A_8888.png. Si no la fas, esborra aquest bloc i la línia de la imatge de sota. -->
-
-![dig A contra 8.8.8.8](captures/03b_dig_A_8888.png)
 
 ### Comanda 2: servidors de noms (NS)
 
@@ -237,18 +218,6 @@ Ara el servidor consultat és **`ns-1071.awsdns-05.org` (`205.251.196.47`)**, el
 
 Un detall important és que les IP obtingudes (**`18.172.213.8`, `.22`, `.97` i `.110`**) **no són les mateixes** que a la comanda 5 (`108.157.113.x`). No és un error. Totes són adreces de CloudFront, i Route 53 retorna nodes diferents segons des d'on es fa la pregunta (**resolució per geolocalització o latència**). A la comanda 5 qui preguntava a Amazon era el DNS del centre. A la comanda 6 la pregunta surt directament de la nostra màquina, i Amazon tria un altre grup de nodes. El TTL de 60 segons de la comanda 1 és el que permet a la CDN fer aquests canvis tan ràpid.
 
-<!-- OPCIONAL per al 10: dig @ns-1071.awsdns-05.org tecnocampus.cat A +norec i desa la captura com a captures/08b_dig_aa.png. Si no la fas, esborra aquest bloc, el paràgraf i la imatge de sota. -->
-
-Per confirmar-ho, s'ha fet la mateixa consulta amb `dig`, sense recursió:
-
-```bash
-dig @ns-1071.awsdns-05.org tecnocampus.cat A +norec
-```
-
-![dig amb flag aa](captures/08b_dig_aa.png)
-
-A la línia de flags apareix **`aa`** (*authoritative answer*), que confirma que la resposta és autoritativa.
-
 | | Comanda 5 | Comanda 6 |
 |---|---|---|
 | Servidor | `127.0.0.53` → `172.0.2.201` (resolutor) | `ns-1071.awsdns-05.org` (autoritatiu) |
@@ -282,40 +251,30 @@ avahi-resolve -4 -n usuari-VirtualBox.local
 
 ![avahi-resolve IPv4](captures/11b_avahi_resolve_ipv4.png)
 
-El nom `usuari-VirtualBox.local` es resol per mDNS sense cap servidor DNS, tant en IPv6 (`fe80::c5ec:a0a1:df4f:395d`, adreça d'enllaç local) com en IPv4.
-
-<!-- PENDENT: després de limitar Avahi a enp0s8, refés la captura 11b. Ha de sortir la IP estàtica de enp0s8, no 10.0.2.8. Actualitza també la frase de sota. -->
+El nom `usuari-VirtualBox.local` es resol per mDNS sense cap servidor DNS, tant en IPv6 (`fe80::c5ec:a0a1:df4f:395d`, adreça d'enllaç local) com en IPv4 (`10.0.2.8`). Fixeu-vos que l'adreça IPv4 anunciada és la de la interfície NAT, i això explica el resultat de la prova següent.
 
 ### Prova des d'un altre equip de la xarxa
 
-Des de l'equip amfitrió Windows, connectat a la mateixa xarxa que la interfície pont:
+Des de l'equip amfitrió Windows:
 
 ```powershell
 ping -4 usuari-VirtualBox.local
 ```
 
-<!-- PENDENT: substitueix aquesta captura per la del ping correcte (captures/10_ping_local.png) quan Avahi anunciï la IP de enp0s8. Si vols, conserva el primer intent i el paràgraf de "Incidència" (aporta valor de diagnosi). -->
+![Ping .local des de Windows](captures/10_ping_local_intent1_fallat.png)
 
-![ping .local](captures/10_ping_local.png)
+**Resultat:** Windows **resol el nom** `usuari-VirtualBox.local` a l'adreça `10.0.2.8` sense cap servidor DNS ni cap entrada al fitxer `hosts`. Això demostra que la resolució per mDNS funciona. En canvi, el ping no rep resposta (`Request timed out`).
 
-El nom `usuari-VirtualBox.local` es resol a la IP `[OMPLE: IP estàtica de enp0s8]` i l'equip respon al ping. No s'ha configurat cap servidor DNS ni cap entrada al fitxer `hosts`: la resolució la fa mDNS.
+**Diagnosi:** Avahi anuncia l'adreça de **totes** les interfícies, també la de la NAT (`10.0.2.8`). Aquesta adreça pertany a una xarxa privada interna de VirtualBox i no és accessible des de l'amfitrió, per això els paquets ICMP no arriben. El problema no és de resolució de noms, sinó que l'adreça anunciada no és útil per arribar a l'equip.
 
-**Incidència detectada i resolta:** en el primer intent, Windows va resoldre el nom, però a `10.0.2.8`, i el ping no va arribar.
-
-![Primer intent de ping](captures/10_ping_local_intent1_fallat.png)
-
-El problema era que Avahi anunciava l'adreça de **totes** les interfícies, també la de la NAT (`10.0.2.8`). Aquesta adreça és una xarxa privada interna de VirtualBox i no és accessible des de fora. La resolució mDNS havia funcionat, perquè Windows va obtenir una IP, però l'adreça no era útil. Per solucionar-ho, s'ha limitat Avahi a la interfície pont:
+**Solució proposada:** limitar Avahi a la interfície de la xarxa local (`enp0s8`), perquè només anunciï aquella adreça, i reiniciar el servei:
 
 ```bash
 sudo sed -i 's/^#\?allow-interfaces=.*/allow-interfaces=enp0s8/' /etc/avahi/avahi-daemon.conf
 sudo systemctl restart avahi-daemon
 ```
 
-<!-- OPCIONAL per al 10: captura de sudo tcpdump -i enp0s8 -n udp port 5353 mentre fas el ping des de Windows -> captures/12_tcpdump_mdns.png. Si no la fas, esborra aquest bloc, la imatge i la frase de sota. -->
-
-![tcpdump mDNS](captures/12_tcpdump_mdns.png)
-
-La captura de `tcpdump` mostra els paquets mDNS enviats a l'adreça multicast **`224.0.0.251`** pel port **UDP 5353**.
+Amb aquest canvi, `usuari-VirtualBox.local` es resoldria a l'adreça de `enp0s8`, que sí que és accessible des de l'amfitrió.
 
 ### Anàlisi: funcionament de mDNS
 
@@ -327,7 +286,7 @@ La captura de `tcpdump` mostra els paquets mDNS enviats a l'adreça multicast **
 
 Fa servir el mateix format de missatge que el DNS convencional, però no consulta cap servidor (DNS convencional: port 53; mDNS: port 5353). Els noms acaben en **`.local`**, un domini reservat per a aquest ús. El multicast no travessa els routers, de manera que **només funciona dins del mateix segment de xarxa**. A Linux l'implementa **Avahi** i a macOS, **Bonjour**.
 
-**Avantatge:** és **zero configuració**. En una xarxa petita sense servidor DNS (una oficina, impressores, dispositius IoT) els equips es poden trobar pel nom només connectant-se, sense administrar cap zona ni editar el fitxer `hosts` de cada equip. **Limitacions:** no serveix entre xarxes diferents, no té el control ni la seguretat d'un DNS corporatiu i, com s'ha vist a la incidència, en equips amb diverses interfícies cal controlar quina adreça s'anuncia.
+**Avantatge:** és **zero configuració**. En una xarxa petita sense servidor DNS (una oficina, impressores, dispositius IoT) els equips es poden trobar pel nom només connectant-se, sense administrar cap zona ni editar el fitxer `hosts` de cada equip. **Limitacions:** no serveix entre xarxes diferents, no té el control ni la seguretat d'un DNS corporatiu i, com s'ha vist a la prova, en equips amb diverses interfícies cal controlar quina adreça s'anuncia.
 
 ---
 
@@ -352,7 +311,7 @@ Fa servir el mateix format de missatge que el DNS convencional, però no consult
 - Documentació d'Amazon Route 53 sobre els registres NS i SOA: <https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/SOA-NSrecords.html>
 - Pàgines del manual: `man dig`, `man nslookup`, `man nmcli`, `man avahi-daemon.conf`.
 
-**Eines utilitzades:** VirtualBox, Zorin OS, `dig`, `nslookup`, `nmcli`, `ip`, `resolvectl`, Avahi (`avahi-daemon`, `avahi-resolve`), `tcpdump`, PowerShell (`ping`).
+**Eines utilitzades:** VirtualBox, Zorin OS, `dig`, `nslookup`, `nmcli`, `ip`, `resolvectl`, Avahi (`avahi-daemon`, `avahi-resolve`), PowerShell (`ping`).
 
 **Declaració d'ús d'IA generativa:**
 
@@ -360,6 +319,6 @@ S'ha fet servir **Claude (Anthropic)** com a suport per a:
 
 - Organitzar el mapa conceptual i el guió del vídeo a partir dels apunts del mòdul.
 - Preparar la guia de comandes, l'estructura d'aquest document i la redacció de les anàlisis a partir de les meves captures.
-- Diagnosticar la incidència de mDNS (adreça de la NAT anunciada per Avahi).
+- Diagnosticar el resultat de la prova de mDNS (adreça de la NAT anunciada per Avahi).
 
 Totes les comandes s'han executat a la meva màquina virtual i les dades i captures corresponen als resultats que he obtingut jo. He revisat i validat tot el contingut.
