@@ -1,11 +1,9 @@
 # Auditoria de resolució de noms: Innovació Tecnològica del Maresme S.L.
 
 **Empresa consultora:** TechCloud Solutions
-**Tècnic:** [OMPLE: Nom i cognoms]
+**Tècnic:** Marc Bruguera
 **Mòdul:** Serveis en xarxa (2n SMX)
 **Data:** 05/11/2026
-
-<!-- Abans de lliurar: omple els [OMPLE] (nom, enllaç del vídeo i durada) i esborra aquest comentari. -->
 
 ## Índex
 
@@ -21,9 +19,9 @@
 
 ## 1. Píndola formativa
 
-**Enllaç al vídeo:** [OMPLE: enllaç de YouTube (no llistat) o Google Drive amb permís de visualització obert]
+**Enllaç al vídeo:** 
 
-**Durada:** [OMPLE: mm:ss]
+**Durada:** 6 minuts
 
 El vídeo explica el funcionament del DNS al personal tècnic del client fent servir el mapa conceptual següent, que cobreix: concepte de DNS, gestió de dominis, arquitectura, estructura jeràrquica, procés de resolució, tipus de zones i resolució local amb mDNS.
 
