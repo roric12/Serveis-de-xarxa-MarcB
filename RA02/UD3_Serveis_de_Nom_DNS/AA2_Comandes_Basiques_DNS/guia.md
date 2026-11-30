@@ -34,9 +34,9 @@ nslookup www.xtec.cat
 dig www.xtec.cat
 ```
 
-![nslookup www.xtec.cat](captures/01a_nslookup_xtec.png)
+![nslookup www.xtec.cat](Imatges/01a_nslookup_xtec.png)
 
-![dig www.xtec.cat](captures/01b_dig_xtec.png)
+![dig www.xtec.cat](Imatges/01b_dig_xtec.png)
 
 **Resultat:**
 - La IP de `www.xtec.cat` és **83.247.151.214**.
@@ -56,7 +56,7 @@ dig @8.8.8.8 upf.edu ns
 
 > Equivalent amb nslookup: `nslookup -type=ns upf.edu 8.8.8.8`
 
-![dig @8.8.8.8 upf.edu ns](captures/02_ns_upf_8888.png)
+![dig @8.8.8.8 upf.edu ns](Imatges/02_ns_upf_8888.png)
 
 **Resultat:**
 - La línia `SERVER: 8.8.8.8#53(8.8.8.8)` confirma que ha respost el servidor de Google.
@@ -76,7 +76,7 @@ dig @8.8.8.8 upf.edu ns
 dig @ns1.upf.edu www.upf.edu
 ```
 
-![dig @ns1.upf.edu www.upf.edu](captures/03_dig_autoritatiu_upf.png)
+![dig @ns1.upf.edu www.upf.edu](Imatges/03_dig_autoritatiu_upf.png)
 
 **Resultat:**
 - Ara la línia de flags és `flags: qr aa rd`. Hi apareix el flag **`aa`**, així que la resposta és **autoritativa**: el servidor té la zona `upf.edu`.
@@ -96,7 +96,7 @@ nslookup -type=mx upf.edu
 
 > Equivalent amb dig: `dig upf.edu mx`
 
-![nslookup -type=mx upf.edu](captures/04_mx_upf.png)
+![nslookup -type=mx upf.edu](Imatges/04_mx_upf.png)
 
 **Resultat:** el correu de la UPF està gestionat per Google. Aquests són els registres MX (com més baix el número, més prioritat):
 
@@ -118,7 +118,7 @@ nslookup -type=mx upf.edu
 dig @ns1.upf.edu escolapia.cat
 ```
 
-![dig @ns1.upf.edu escolapia.cat](captures/05_refused_escolapia.png)
+![dig @ns1.upf.edu escolapia.cat](Imatges/05_refused_escolapia.png)
 
 **Resultat:**
 - `status: REFUSED`: el servidor rebutja la consulta.
@@ -139,7 +139,7 @@ dig escolapia.cat soa
 
 > Equivalent amb nslookup: `nslookup -type=soa escolapia.cat`
 
-![dig escolapia.cat soa](captures/06_soa_escolapia.png)
+![dig escolapia.cat soa](Imatges/06_soa_escolapia.png)
 
 **Resultat:** el registre SOA (*Start Of Authority*) és:
 
@@ -170,7 +170,7 @@ hostname                      # nom de la pròpia màquina
 avahi-browse -at              # equips i serveis mDNS de la xarxa local
 ```
 
-![avahi-browse](captures/07_avahi_browse.png)
+![avahi-browse](Imatges/07_avahi_browse.png)
 
 **Resultat:** la màquina es diu `usuari-VirtualBox`, així que a mDNS és `usuari-VirtualBox.local`. Pel moment, `avahi-browse` només troba una impressora (EPSON AM-C4000) a la interfície `enp0s8`. Encara no hi ha cap segona màquina virtual engegada a la xarxa.
 
