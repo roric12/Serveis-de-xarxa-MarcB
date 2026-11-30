@@ -8,7 +8,7 @@
 
 En aquest repositori hi ha les activitats que entrego a la matèria 0227 Serveis en Xarxa. Està organitzat per resultats d'aprenentatge (RA) i unitats didàctiques (UD). Cada activitat té la seva pròpia carpeta, amb els documents, les configuracions i les captures d'evidència. L'aniré actualitzant després de cada entrega i em servirà per seguir com avanço al llarg del curs.
 
-Estats que faig servir: ✅ Lliurada · 🔄 En curs · ⏳ Pendent
+Estats que faig servir: ✅ Lliurada · 🔄 En curs · ⏳ Pendent · 📘 Teoria (apunts, no avaluable)
 
 ## Estructura
 
@@ -20,6 +20,7 @@ Estats que faig servir: ✅ Lliurada · 🔄 En curs · ⏳ Pendent
 │   │   ├── AA1_Instalacio_Ubuntu_Server/
 │   │   └── AA2_Ampliacions_Ubuntu_Server/
 │   └── UD2_Serveis_DHCP/
+│       ├── AA1_Teoria_DHCP/
 │       └── AA2_Servidor_DHCP/
 └── RA02/
     └── UD3_Serveis_de_Nom_DNS/
@@ -51,7 +52,7 @@ Si una activitat té moltes evidències, les guardo en una subcarpeta (`Imatges/
 
 | Tasca | Estat | Carpeta |
 |---|---|---|
-| AA1 · Teoria DHCP | ✅ Lliurada (presentació de Google) | — (presentació privada de Google Presentacions, lliurada directament al Moodle) |
+| AA1 · Teoria DHCP (apunts, base per a l'AA2) | 📘 Teoria (no avaluable) | [AA1_Teoria_DHCP](RA01/UD2_Serveis_DHCP/AA1_Teoria_DHCP/) |
 | AA2 · Avaluació del servidor DHCP amb Kea (configuració, anàlisi amb Wireshark, reserves per MAC) | ✅ Lliurada | [AA2_Servidor_DHCP](RA01/UD2_Serveis_DHCP/AA2_Servidor_DHCP/) |
 
 ---
