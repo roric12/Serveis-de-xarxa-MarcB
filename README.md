@@ -44,8 +44,8 @@ Si una activitat té moltes evidències, les guardo en una subcarpeta (`Imatges/
 
 | Tasca | Estat | Carpeta |
 |---|---|---|
-| AA1 · Xarxes TCP/IP | ⏳ Pendent | — |
-| Repàs de xarxes TCP/IP | ⏳ Pendent | — |
+| AA1 · Xarxes TCP/IP | ✅ Lliurada (en paper) | — (lliurada en paper, sense versió digital) |
+| Repàs de xarxes TCP/IP | ✅ Lliurada (en paper) | — (lliurada en paper, sense versió digital) |
 
 ### UD2 · Serveis DHCP
 
