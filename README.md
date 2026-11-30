@@ -51,7 +51,7 @@ Si una activitat té moltes evidències, les guardo en una subcarpeta (`Imatges/
 
 | Tasca | Estat | Carpeta |
 |---|---|---|
-| AA1 · Teoria DHCP | ⏳ Pendent | — |
+| AA1 · Teoria DHCP | ✅ Lliurada (presentació de Google) | — (presentació privada de Google Presentacions, lliurada directament al Moodle) |
 | AA2 · Avaluació del servidor DHCP amb Kea (configuració, anàlisi amb Wireshark, reserves per MAC) | ✅ Lliurada | [AA2_Servidor_DHCP](RA01/UD2_Serveis_DHCP/AA2_Servidor_DHCP/) |
 
 ---
